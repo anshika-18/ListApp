@@ -6,16 +6,43 @@
 //
 
 import SwiftUI
+import SDWebImageSwiftUI
+
 
 struct ContentView: View {
+    @StateObject var viewModel: AlbumViewModel = AlbumViewModel()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            VStack {
+                SearchView { text in
+                    viewModel.search(text: text)
+                }
+                .padding(.top, 5)
+                ScrollView {
+                    VStack {
+                        ForEach(viewModel.filteredData, id: \.self) { song in
+                            NavigationLink(value: song) {
+                                SongListItem(song: song)
+                                    .padding(.horizontal, 0)
+                            }
+                            .buttonStyle(.plain)
+                            Divider()
+                        }
+                    }
+                }
+                
+                Spacer()
+            }
+            .padding()
+            .navigationTitle("Albums")
+            .navigationDestination(for: Song.self) { song in
+                SongDetailView(song: song)
+            }
+            .onAppear {
+                viewModel.fetchSongs()
+            }
         }
-        .padding()
     }
 }
 
